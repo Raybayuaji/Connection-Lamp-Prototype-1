@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <!-- Photos stay on the device: the page may only ever talk to its own origin. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="theme-color" content="#ffd400" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>Struk Muka: photo booth</title>
+  </head>
+  <body>
+    <video id="video" playsinline muted aria-hidden="true"></video>
+
+    <main id="attract" class="screen" hidden>
+      <div id="corner"></div>
+      <div class="hanging">
+        <p class="hanging-event" data-event-name></p>
+        <div class="live"><canvas id="attract-preview"></canvas></div>
+        <p class="hanging-row"><span>1x Muka / Face</span><span>Rp 0</span></p>
+        <p class="hanging-row"><span>1x Harga diri / Dignity</span><span>-1</span></p>
+        <hr />
+        <p class="hanging-row"><span>Total</span><span>Rp 0</span></p>
+        <p class="hanging-row"><span>Kembali / Change</span><span>2 permen</span></p>
+      </div>
+      <div class="pitch">
+        <h1>Struk<br />Muka</h1>
+        <p class="tagline">Bayar pakai muka.<br /><span lang="en">Pay with your face.</span></p>
+        <button id="start" class="price-tag">
+          <span class="price-tag-big">Ketuk layar / spasi</span>
+          <span lang="en">Tap anywhere or press space</span>
+        </button>
+      </div>
+      <p id="starting" role="status" hidden>
+        Izinkan kamera dulu, ya.<br /><span lang="en">Please allow the camera.</span>
+      </p>
+    </main>
+
+    <main id="capture" class="screen" hidden>
+      <div class="cue">
+        <ol id="thumbs" aria-label="Foto"></ol>
+        <p id="count" aria-live="assertive"></p>
+        <div id="pose">
+          <p id="pose-id"></p>
+          <p id="pose-en" lang="en"></p>
+        </div>
+      </div>
+      <div class="live"><canvas id="capture-preview"></canvas></div>
+      <p class="hint">Lihat kamera, bukan layar. <span lang="en">Look at the camera, not the screen.</span></p>
+      <div id="flash"></div>
+    </main>
+
+    <main id="print" class="screen" hidden>
+      <div class="machine">
+        <div id="feed" tabindex="-1">
+          <div id="paper"><canvas id="strip" role="img" aria-label="Struk foto / Photo strip"></canvas></div>
+        </div>
+        <div class="slot"><span id="model"></span><i></i></div>
+      </div>
+      <div class="side">
+        <div id="printing" role="status">
+          <h2>Sedang mencetak</h2>
+          <p>Jangan ditarik.</p>
+          <p lang="en">Printing. Please do not pull.</p>
+        </div>
+        <div id="actions" hidden>
+          <h2>Silakan <br />diterima</h2>
+          <button id="save" class="btn btn-main">Simpan <span lang="en">Save PNG</span></button>
+          <button id="retake" class="btn">Foto ulang <span lang="en">Retake</span></button>
+          <button id="finish" class="btn">Selesai <span lang="en">Done</span></button>
+          <button id="zoom" class="link">Lihat utuh / See whole strip</button>
+          <p id="idle-note"></p>
+        </div>
+      </div>
+    </main>
+
+    <main id="error" class="screen" hidden>
+      <div class="error-card" role="alert">
+        <h2 id="error-title-id"></h2>
+        <p id="error-body-id"></p>
+        <hr />
+        <h3 id="error-title-en" lang="en"></h3>
+        <p id="error-body-en" lang="en"></p>
+        <button id="retry" class="btn btn-main">Coba lagi <span lang="en">Try again</span></button>
+      </div>
+    </main>
+
+    <aside id="settings" aria-label="Settings" lang="en" hidden>
+      <form id="settings-form">
+        <h2>Settings</h2>
+        <label class="field">Event name <input name="eventName" maxlength="40" autocomplete="off" /></label>
+        <fieldset>
+          <legend>Dithering</legend>
+          <label><input type="radio" name="dither" value="floyd-steinberg" /> Floyd-Steinberg</label>
+          <label><input type="radio" name="dither" value="atkinson" /> Atkinson</label>
+          <label><input type="radio" name="dither" value="bayer" /> Bayer</label>
+        </fieldset>
+        <label class="field">
+          <span>Contrast <output name="contrastOut"></output></span>
+          <input type="range" name="contrast" min="0.5" max="2" step="0.05" />
+        </label>
+        <fieldset>
+          <legend>Paper</legend>
+          <label><input type="radio" name="paper" value="58" /> 58 mm (384 px)</label>
+          <label><input type="radio" name="paper" value="80" /> 80 mm (576 px)</label>
+        </fieldset>
+        <label class="field">
+          <span>Reset after idle, seconds</span>
+          <input type="number" name="idleSeconds" min="5" max="300" />
+        </label>
+        <label class="check"><input type="checkbox" name="kiosk" /> Kiosk mode: go fullscreen when a guest starts</label>
+        <p id="settings-camera" role="status"></p>
+        <div class="settings-actions">
+          <button type="submit" class="btn btn-main">Close</button>
+          <button type="button" id="test-strip" class="link">Download ESC/POS test print (.bin)</button>
+        </div>
+      </form>
+    </aside>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

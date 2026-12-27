@@ -1,0 +1,9 @@
+{
+  "name": "Struk Muka",
+  "short_name": "Struk Muka",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#ffd400",
+  "theme_color": "#ffd400",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

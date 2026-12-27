@@ -1,0 +1,33 @@
+{
+  "name": "struk-muka",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser photo booth that prints thermal-receipt-style photo strips",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "vite build && vite preview --port 4173",
+    "start:lan": "vite build && vite preview --port 4173 --host --mode lan",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.8",
+    "@types/pngjs": "^6.0.5",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "pngjs": "^7.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1"
+  }
+}
