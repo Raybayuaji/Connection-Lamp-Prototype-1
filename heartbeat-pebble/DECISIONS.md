@@ -4,7 +4,7 @@ Nothing here has been tested on hardware. "Works" below only ever means "passes 
 
 ## How far to trust the sources
 
-I could not open analog.com, espressif.com or files.seeedstudio.com from the build environment. Each fact is marked:
+I read Seeed's schematic and Torex's charger datasheet. I could not open the Analog Devices or Espressif datasheets from the build environment, so the AD8232, MAX30102 and ESP32-C3 current figures still need checking against the PDFs. Each fact is marked:
 
 - **[read]** I read the vendor's own document or design file.
 - **[excerpt]** I saw the vendor datasheet only as search-result text. Check the page before relying on it.
@@ -18,7 +18,7 @@ I could not open analog.com, espressif.com or files.seeedstudio.com from the bui
 | Sensor | MAX30102, one fingertip. AD8232 stays as a build option |
 | LEDs | Four plain white LEDs, one MOSFET, one PWM pin. Not addressable |
 | Runtime | About 24 h awake, about 50 h with light sleep. Both are calculated |
-| Charging | The board charges at 380 mA. Buy a cell rated for 500 mA charging or do not use this charger |
+| Charging | The board charges at about 370-380 mA. Buy a cell rated for 500 mA charging, or change one resistor on the board |
 | Charge while using | Light playback only. Capture is locked, and electrodes must not be touched |
 
 ## 1. Sensor: MAX30102
@@ -83,21 +83,25 @@ At 3.30 V the firmware turns the light off and enters deep sleep, about 44 uA [r
 
 ## 4. Charging
 
-**Charge current.** Seeed lists 380 mA fast, 40 mA trickle [read, S11]. For a 500 mAh cell that is 0.76C. Cell makers disagree: some 503035 sheets allow 250 mA at most, others 500 mA [excerpt, S12, S13]. The current is fixed on the board.
+**Charge current.** Seeed lists 380 mA fast, 40 mA trickle [read, S11]. For a 500 mAh cell that is 0.76C. Cell makers disagree: some 503035 sheets allow 250 mA at most, others 500 mA [excerpt, S12, S13]. The current is set by one resistor on the board, R22.
 
-> **Buying rule:** the seller must state a maximum charge current of 500 mA (1C). If they cannot, do not charge that cell from the XIAO.
+> **Buying rule:** the seller must state a maximum charge current of 500 mA (1C). If they cannot, do not charge that cell from an unmodified XIAO.
 
 The old 1.7-2.2 h charging time is plausible: 500 / 380 = 1.3 h plus the slow final stage.
 
-**The charger chip.** Users identify it as a Torex XC6802 or an ETA4054 [secondary, S14]. Seeed's schematic was not reachable. If XC6802: 4.2 V +/-0.7%, trickle below 2.9 V, stops at a tenth of the set current, chip shutdown at 115 C [read, S15]. It has **no battery temperature input** in any package [read, S15]. Nothing stops it charging a hot cell in a sealed shell, so supervise charging.
+**The charger chip** is a Torex XC6802 with a 2.7k set resistor, R22 [read, S15]. Its formula is 1000 / R, so 370 mA, which agrees with Seeed's 380 mA [read, S14]. It charges to 4.2 V +/-0.7%, trickles below 2.9 V, stops at a tenth of the set current and shuts itself down at 115 C [read, S14]. Schematic v1.3 notes an ETA4054 in revision 1.1, so an old board may carry a different chip.
 
-**Using it while charging.** Seeed says the battery may stay connected while USB is in [read, S11]. A third party describes a MOSFET that separates battery and USB supply [secondary, S16]. The light's average draw (4.4 mA) is far below the roughly 38 mA stop threshold, so charging should still end. My position:
+It has **no battery temperature input** in any package [read, S14]. Nothing stops it charging a hot cell in a sealed shell, so supervise charging.
+
+**A gentler option.** Replacing R22 with 4.7k gives about 213 mA, or 0.43C, which suits even the 250 mA cells. A full charge then takes roughly 3 hours or more. It is a tiny surface-mount part, so do this only if you are comfortable with that rework, and measure the current afterwards (T8).
+
+**Using it while charging.** Seeed says the battery may stay connected while USB is in [read, S11]. The schematic agrees: with USB in, a MOSFET (Q1) disconnects the battery from the board's 3.3 V regulator, which then runs from USB through a diode [read, S15]. Only our LEDs, wired straight to the battery, still draw from the cell. The light's average draw (4.4 mA) is far below the roughly 37 mA stop threshold, so charging should still end. My position:
 
 - Playback on USB: acceptable, after test T8 passes.
 - Capture on USB: blocked in firmware, on either sensor.
 - Firmware cannot isolate a body from mains. If electrodes are fitted, **never touch them with USB connected**, whatever the light does.
 
-**The switch sits between cell and board,** so off is truly off. The consequence: **it only charges with the switch on.** Use a switch rated 1 A. The common SS12D00 is quoted at 0.3-0.5 A [secondary, S17], too close to 380 mA plus the LEDs.
+**The switch sits between cell and board,** so off is truly off. The consequence: **it only charges with the switch on.** Use a switch rated 1 A. The common SS12D00 is quoted at 0.3-0.5 A [secondary, S16], too close to 380 mA plus the LEDs.
 
 ## 5. Behaviour
 
@@ -148,7 +152,6 @@ Component boxes marked (?) in `pebble.py` are typical sizes. **Measure your part
 - S11 [Seeed XIAO ESP32C3 wiki](https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/), read from Seeed's wiki repository
 - S12 [503035 cell, 250 mA maximum charge](https://www.fpbattery.com/wp-content/uploads/2024/04/fpbattery-503035-3.7V-500mAh-Lithium-Polymer-Battery-Specification.pdf)
 - S13 [503035 cell, 500 mA fast charge](https://www.berrybase.de/en/product-datasheet/019234a40e6873c8a35e56f3dbefd864/create)
-- S14 [Seeed forum, charging specification](https://forum.seeedstudio.com/t/xiao-esp32c3-battery-charging-specification/266936) and [charging IC](https://forum.seeedstudio.com/t/esp32-c3-xiao-battery-charging-ic/274421)
-- S15 [Torex XC6802 datasheet](https://prod-parts-data.s3.amazonaws.com/XC6802A42XMR-G/datasheet/1_XC6802A42XMR-G-Torex-datasheet-181386774.pdf)
-- S16 [XIAO ESP32C3 guide, DeepBlueEmbedded](https://deepbluembedded.com/xiao-esp32c3-pinout-datasheet-schematic/)
-- S17 [Miniature slide switch, Proto Supplies](https://protosupplies.com/product/miniature-slide-switch/) and [C&K SS series](https://www.ckswitches.com/media/1430/ss.pdf)
+- S14 [Torex XC6802 datasheet](https://prod-parts-data.s3.amazonaws.com/XC6802A42XMR-G/datasheet/1_XC6802A42XMR-G-Torex-datasheet-181386774.pdf)
+- S15 [XIAO ESP32-C3 schematic v1.3, Seeed](https://files.seeedstudio.com/wiki/XIAO_WiFi/Resources/XIAO_ESP32C3_v1.3_SCH_260116.pdf), page 3, power section
+- S16 [Miniature slide switch, Proto Supplies](https://protosupplies.com/product/miniature-slide-switch/) and [C&K SS series](https://www.ckswitches.com/media/1430/ss.pdf)
