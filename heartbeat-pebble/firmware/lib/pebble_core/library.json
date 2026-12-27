@@ -1,0 +1,1 @@
+{ "name": "pebble_core", "version": "0.1.0", "description": "Hardware-free logic: beat detection, light curves, state machine", "frameworks": "*", "platforms": "*", "build": { "flags": "-I$PROJECT_DIR/include" } }
