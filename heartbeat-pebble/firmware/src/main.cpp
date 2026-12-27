@@ -90,8 +90,8 @@ static void remember(const float* x, size_t n) {
 static void dump() {
   uint32_t n = recorded < kRecord ? recorded : kRecord;
   Serial.printf("# %s, %.0f Hz, %lu samples\n", sensor.name(), sensor.tuning().sampleHz, n);
-  for (uint32_t i = 0; i < n; i++) Serial.printf("%.0f\n", record[(recorded - n + i) % kRecord]);
-  Serial.println("# end");
+  for (uint32_t i = 0; i < n; i++) Serial.printf(i % 25 == 24 ? "%.0f\n" : "%.0f,", record[(recorded - n + i) % kRecord]);
+  Serial.println("\n# end");
 }
 #endif
 
